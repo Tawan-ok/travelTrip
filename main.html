@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ทริปเชียงใหม่</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Sarabun', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 10px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 5px;
+            font-size: 1.5rem;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .section {
+            margin-bottom: 15px;
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+        }
+        
+        .section h2 {
+            color: #764ba2;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .travelers-section {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        
+        .traveler-input {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+        }
+        
+        .traveler-input input {
+            flex: 1;
+        }
+        
+        input[type="text"], 
+        input[type="number"], 
+        input[type="time"] {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            width: 100%;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            padding: 10px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+            white-space: nowrap;
+            font-weight: 600;
+        }
+        
+        button:active {
+            background: #764ba2;
+            transform: scale(0.98);
+        }
+        
+        .btn-remove {
+            background: #e74c3c;
+            padding: 4px 10px;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+        
+        .day-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 15px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 5px;
+        }
+        
+        .day-tabs::-webkit-scrollbar {
+            height: 4px;
+        }
+        
+        .day-tabs::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 4px;
+        }
+        
+        .day-tab {
+            padding: 8px 14px;
+            background: #e0e7ff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            font-size: 13px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        
+        .day-tab.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .day-content {
+            display: none;
+        }
+        
+        .day-content.active {
+            display: block;
+        }
+        
+        .day-content h3 {
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 1rem;
+        }
+        
+        .activity-form {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .form-row input {
+            flex: 1;
+        }
+        
+        .form-row.full-width {
+            width: 100%;
+        }
+        
+        .form-row.full-width button {
+            width: 100%;
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin-top: 12px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 500px;
+            font-size: 13px;
+        }
+        
+        th, td {
+            padding: 10px 8px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+        
+        tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .summary-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .summary-item {
+            margin: 8px 0;
+            font-size: 1rem;
+        }
+        
+        .summary-item strong {
+            font-size: 1.3rem;
+            display: block;
+            margin-top: 4px;
+        }
+        
+        .export-btn {
+            background: #27ae60;
+            font-size: 16px;
+            padding: 14px 24px;
+            margin-top: 15px;
+            width: 100%;
+        }
+        
+        .export-btn:active {
+            background: #229954;
+        }
+        
+        .traveler-tag {
+            display: inline-flex;
+            align-items: center;
+            background: #667eea;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+            font-style: italic;
+        }
+        
+        /* Tablet and Desktop */
+        @media (min-width: 768px) {
+            body {
+                padding: 20px;
+            }
+            
+            .container {
+                padding: 25px;
+                border-radius: 16px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+                margin-bottom: 8px;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+                margin-bottom: 20px;
+            }
+            
+            .section {
+                padding: 20px;
+                margin-bottom: 20px;
+            }
+            
+            .section h2 {
+                font-size: 1.3rem;
+            }
+            
+            .activity-form {
+                display: grid;
+                grid-template-columns: 0.8fr 2fr 1fr 1.5fr;
+                gap: 10px;
+            }
+            
+            .form-row.full-width {
+                grid-column: 1 / -1;
+            }
+            
+            .form-row.full-width button {
+                width: auto;
+                justify-self: start;
+            }
+            
+            table {
+                min-width: auto;
+                font-size: 14px;
+            }
+            
+            .export-btn {
+                width: auto;
+                display: inline-block;
+            }
+            
+            .traveler-input {
+                width: auto;
+                max-width: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌸 ทริปเชียงใหม่ 🌸</h1>
+        <p class="subtitle">11-15 เมษายน</p>
+        
+        <!-- คนที่ไป -->
+        <div class="section">
+            <h2>👥 คนที่ไปด้วยกัน</h2>
+            <div class="travelers-section" id="travelers-list">
+                <div class="empty-state">ยังไม่มีคนในกลุ่ม</div>
+            </div>
+            <div class="traveler-input">
+                <input type="text" id="traveler-name" placeholder="ชื่อคนไป">
+                <button onclick="addTraveler()">เพิ่ม</button>
+            </div>
+        </div>
+        
+        <!-- วันเดินทาง -->
+        <div class="section">
+            <h2>📅 รายละเอียดแต่ละวัน</h2>
+            <div class="day-tabs">
+                <button class="day-tab active" onclick="showDay(1)">11 เม.ย.</button>
+                <button class="day-tab" onclick="showDay(2)">12 เม.ย.</button>
+                <button class="day-tab" onclick="showDay(3)">13 เม.ย.</button>
+                <button class="day-tab" onclick="showDay(4)">14 เม.ย.</button>
+                <button class="day-tab" onclick="showDay(5)">15 เม.ย.</button>
+            </div>
+            
+            <div id="days-container"></div>
+        </div>
+        
+        <!-- สรุปค่าใช้จ่าย -->
+        <div class="section">
+            <h2>💰 สรุปค่าใช้จ่าย</h2>
+            <div class="summary-box">
+                <div class="summary-item">
+                    ค่าใช้จ่ายรวม<strong id="total-expense">0 บาท</strong>
+                </div>
+                <div class="summary-item">
+                    คนละ<strong id="per-person">0 บาท</strong>
+                </div>
+                <div class="summary-item">
+                    จำนวน<strong id="total-travelers">0 คน</strong>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ปุ่ม Export -->
+        <div style="text-align: center;">
+            <button class="export-btn" onclick="exportToExcel()">📥 ดาวน์โหลด Excel</button>
+        </div>
+    </div>
+    
+    <script>
+        let travelers = [];
+        let activities = {1: [], 2: [], 3: [], 4: [], 5: []};
+        let currentDay = 1;
+        
+        function initDays() {
+            const container = document.getElementById('days-container');
+            for (let day = 1; day <= 5; day++) {
+                const dayDiv = document.createElement('div');
+                dayDiv.className = 'day-content' + (day === 1 ? ' active' : '');
+                dayDiv.id = `day-${day}`;
+                dayDiv.innerHTML = `
+                    <h3>📍 วันที่ ${10 + day} เมษายน</h3>
+                    <div class="activity-form">
+                        <input type="time" id="time-${day}" placeholder="เวลา">
+                        <input type="text" id="activity-${day}" placeholder="กิจกรรม/สถานที่">
+                        <input type="number" id="cost-${day}" placeholder="ค่าใช้จ่าย" min="0">
+                        <input type="text" id="note-${day}" placeholder="หมายเหตุ">
+                        <div class="form-row full-width">
+                            <button onclick="addActivity(${day})">+ เพิ่มกิจกรรม</button>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="table-${day}">
+                            <thead>
+                                <tr>
+                                    <th>เวลา</th>
+                                    <th>กิจกรรม</th>
+                                    <th>ค่าใช้จ่าย</th>
+                                    <th>หมายเหตุ</th>
+                                    <th>ลบ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-${day}">
+                                <tr><td colspan="5" class="empty-state">ยังไม่มีกิจกรรม</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                container.appendChild(dayDiv);
+            }
+        }
+        
+        function showDay(day) {
+            currentDay = day;
+            document.querySelectorAll('.day-tab').forEach((tab, index) => {
+                tab.classList.toggle('active', index + 1 === day);
+            });
+            document.querySelectorAll('.day-content').forEach((content, index) => {
+                content.classList.toggle('active', index + 1 === day);
+            });
+        }
+        
+        function addTraveler() {
+            const input = document.getElementById('traveler-name');
+            const name = input.value.trim();
+            if (name && !travelers.includes(name)) {
+                travelers.push(name);
+                input.value = '';
+                updateTravelersList();
+                updateSummary();
+            }
+        }
+        
+        function removeTraveler(name) {
+            travelers = travelers.filter(t => t !== name);
+            updateTravelersList();
+            updateSummary();
+        }
+        
+        function updateTravelersList() {
+            const list = document.getElementById('travelers-list');
+            if (travelers.length === 0) {
+                list.innerHTML = '<div class="empty-state">ยังไม่มีคนในกลุ่ม</div>';
+            } else {
+                list.innerHTML = travelers.map(name => 
+                    `<div class="traveler-tag">${name}<button class="btn-remove" onclick="removeTraveler('${name}')">✕</button></div>`
+                ).join('');
+            }
+        }
+        
+        function addActivity(day) {
+            const time = document.getElementById(`time-${day}`).value;
+            const activity = document.getElementById(`activity-${day}`).value.trim();
+            const cost = parseFloat(document.getElementById(`cost-${day}`).value) || 0;
+            const note = document.getElementById(`note-${day}`).value.trim();
+            
+            if (activity) {
+                activities[day].push({time, activity, cost, note});
+                document.getElementById(`time-${day}`).value = '';
+                document.getElementById(`activity-${day}`).value = '';
+                document.getElementById(`cost-${day}`).value = '';
+                document.getElementById(`note-${day}`).value = '';
+                updateActivityTable(day);
+                updateSummary();
+            }
+        }
+        
+        function removeActivity(day, index) {
+            activities[day].splice(index, 1);
+            updateActivityTable(day);
+            updateSummary();
+        }
+        
+        function updateActivityTable(day) {
+            const tbody = document.getElementById(`tbody-${day}`);
+            if (activities[day].length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">ยังไม่มีกิจกรรม</td></tr>';
+            } else {
+                tbody.innerHTML = activities[day].map((act, index) => `
+                    <tr>
+                        <td>${act.time || '-'}</td>
+                        <td>${act.activity}</td>
+                        <td>${act.cost.toLocaleString()}฿</td>
+                        <td>${act.note || '-'}</td>
+                        <td><button class="btn-remove" onclick="removeActivity(${day}, ${index})">ลบ</button></td>
+                    </tr>
+                `).join('');
+            }
+        }
+        
+        function updateSummary() {
+            const total = Object.values(activities).flat().reduce((sum, act) => sum + act.cost, 0);
+            const perPerson = travelers.length > 0 ? (total / travelers.length) : 0;
+            
+            document.getElementById('total-expense').textContent = total.toLocaleString() + ' บาท';
+            document.getElementById('per-person').textContent = perPerson.toLocaleString('th-TH', {maximumFractionDigits: 2}) + ' บาท';
+            document.getElementById('total-travelers').textContent = travelers.length + ' คน';
+        }
+        
+        function exportToExcel() {
+            const wb = XLSX.utils.book_new();
+            
+            const summaryData = [
+                ['ทริปเชียงใหม่ 11-15 เมษายน'],
+                [],
+                ['คนที่ไป:', travelers.join(', ')],
+                ['จำนวนคน:', travelers.length],
+                [],
+                ['ค่าใช้จ่ายรวม:', Object.values(activities).flat().reduce((sum, act) => sum + act.cost, 0), 'บาท'],
+                ['คนละ:', travelers.length > 0 ? (Object.values(activities).flat().reduce((sum, act) => sum + act.cost, 0) / travelers.length).toFixed(2) : 0, 'บาท']
+            ];
+            const ws1 = XLSX.utils.aoa_to_sheet(summaryData);
+            XLSX.utils.book_append_sheet(wb, ws1, 'สรุป');
+            
+            for (let day = 1; day <= 5; day++) {
+                const dayData = [
+                    [`วันที่ ${10 + day} เมษายน`],
+                    [],
+                    ['เวลา', 'กิจกรรม/สถานที่', 'ค่าใช้จ่าย (บาท)', 'หมายเหตุ'],
+                    ...activities[day].map(act => [act.time || '-', act.activity, act.cost, act.note || '-']),
+                    [],
+                    ['รวมวันนี้', '', activities[day].reduce((sum, act) => sum + act.cost, 0), 'บาท']
+                ];
+                const ws = XLSX.utils.aoa_to_sheet(dayData);
+                XLSX.utils.book_append_sheet(wb, ws, `วันที่ ${10 + day}`);
+            }
+            
+            XLSX.writeFile(wb, 'ทริปเชียงใหม่_เมษายน.xlsx');
+        }
+        
+        initDays();
+    </script>
+</body>
+</html>
